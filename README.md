@@ -11,4 +11,8 @@ A sneaker that will not walk where you tell it, in one scroll. It squashes the w
 - Lettering: Gasoek One by The Gasoek Project Authors, Hind by Indian Type Foundry (both SIL Open Font License 1.1).
 - Product names are from gullylabs.com.
 
+## Version 2 (preview, at /v2/)
+
+Same story, every object rebuilt: a stitched leather and suede shoe on a cupsole, cotton laces, gum, a taped tennis ball, a worn hawai chappal, a cardboard box, socks. Surfaces are drawn on the graphics card at start (`src-v2/tex.js`); nothing is downloaded. Source in `src-v2/`, `npm run build:v2` writes `v2/`. `npm run dev:v2` then `tools/lab.py` shows one object at a time. `tools/bake-v2.py` makes the letter outlines and fonts from Archivo by The Archivo Project Authors (SIL Open Font License 1.1).
+
 Contact: jlakshay05@gmail.com
