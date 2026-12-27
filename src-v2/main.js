@@ -140,7 +140,7 @@ function gum(t){
 /* the bubble knows what is coming: the word pushes out of its skin */
 let uhOn=null;const uhoh=(v,r)=>{uhOn={v,r}}
 function drawUh(){bub.u.wK.value=0;if(!uhOn){bub.quaternion.identity();return}const{v,r}=uhOn;uhOn=null;const F=V.set(0,0,-1).applyQuaternion(cam.quaternion),c=VS.copy(bub.position).sub(cam.position),b=c.dot(F),d=b-Math.sqrt(Math.max(0,r*r-c.lengthSq()+b*b));if(d<.5)return;const vh=2*d*TF,wd=Math.min(vh*asp*(tall?.92:.88),vh*.72*bub.asp)
-  bub.quaternion.copy(cam.quaternion);bub.u.wS.value.set(wd/r,wd/r/bub.asp,1.5*(1+.10*Math.sin(tm*9)),0);bub.u.wK.value=Math.max(.001,back(v))}
+  bub.quaternion.copy(cam.quaternion);bub.u.wS.value.set(wd/r,wd/r/bub.asp,2.6*(1+.10*Math.sin(tm*9)),0);bub.u.wK.value=Math.max(.001,back(v))}
 /* ---------- 5. Gully cricket ---------- */
 const HIT=.17
 function cricket(t){
