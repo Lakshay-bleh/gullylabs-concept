@@ -6,8 +6,20 @@ export const PI=Math.PI,clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,t)=>a+(b-a)*t
 export const hs=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v)}
 
 /* distances: positive inside */
-export function polyD(cs,x,y){let d=1e9,ins=false;for(const c of cs){const n=c.length;for(let i=0,j=n-2;i<n;j=i,i+=2){const ax=c[j],ay=c[j+1],bx=c[i],by=c[i+1],ex=bx-ax,ey=by-ay,wx=x-ax,wy=y-ay,t=clamp((wx*ex+wy*ey)/(ex*ex+ey*ey||1e-9)),qx=wx-ex*t,qy=wy-ey*t,q=qx*qx+qy*qy;if(q<d)d=q
-  if((ay>y)!=(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)ins=!ins}}d=Math.sqrt(d);return ins?d:-d}
+// outlines are measured in runs of eight edges: a run whose box is further off than the best so far is skipped whole.
+// the run that was nearest last time goes first, since the next point is nearly always beside it
+const RUN=8
+function runs(c){const n=c.length/2,m=Math.ceil(n/RUN),B=new Float64Array(m*4),P=new Float64Array(n*2+2);P[0]=c[n*2-2];P[1]=c[n*2-1];P.set(c,2)
+  for(let r=0;r<m;r++){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=r*RUN;i<=Math.min(n,(r+1)*RUN);i++){const x=P[i*2],y=P[i*2+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}B.set([x0,x1,y0,y1],r*4)}
+  return{n,m,B,P,near:0}}
+function near2(E,r,x,y,d){const P=E.P,z=Math.min(E.n,(r+1)*RUN)*2;for(let k=r*RUN*2;k<z;k+=2){const ax=P[k],ay=P[k+1],ex=P[k+2]-ax,ey=P[k+3]-ay,wx=x-ax,wy=y-ay;let t=(wx*ex+wy*ey)/(ex*ex+ey*ey||1e-9);t=t<0?0:t>1?1:t;const qx=wx-ex*t,qy=wy-ey*t,q=qx*qx+qy*qy;if(q<d)d=q}return d}
+export function polyD(cs,x,y){let d=1e9,ins=false;for(const c of cs){const E=c.runs||=runs(c),{B,P,m,n}=E,was=E.near;d=near2(E,was,x,y,d)
+  for(let r=0;r<m;r++){const k=r*4,x0=B[k],x1=B[k+1],y0=B[k+2],y1=B[k+3],gx=x<x0?x0-x:x>x1?x-x1:0,gy=y<y0?y0-y:y>y1?y-y1:0
+    if(r!=was&&gx*gx+gy*gy<d){const q=near2(E,r,x,y,d);if(q<d){d=q;E.near=r}}
+    if(x>x1||y<y0||y>y1)continue
+    const z=Math.min(n,(r+1)*RUN)*2;if(x<x0){if((P[r*RUN*2+1]>y)!=(P[z+1]>y))ins=!ins;continue}
+    for(let i=r*RUN*2;i<z;i+=2){const ay=P[i+1],by=P[i+3];if((ay>y)!=(by>y)&&x<(P[i+2]-P[i])*(y-ay)/(by-ay)+P[i])ins=!ins}}}
+  d=Math.sqrt(d);return ins?d:-d}
 export const segD=(x,y,ax,ay,bx,by)=>{const ex=bx-ax,ey=by-ay,t=clamp(((x-ax)*ex+(y-ay)*ey)/(ex*ex+ey*ey));return Math.hypot(x-ax-ex*t,y-ay-ey*t)}
 export const lineD=(p,x,y)=>{let d=1e9;for(let i=0;i<p.length-1;i++)d=Math.min(d,segD(x,y,...p[i],...p[i+1]));return d}
 /* closed or open smooth curve through points of any dimension */
@@ -61,7 +73,7 @@ export function sew(L,step,r,keep,loop){const S=[];let acc=step*.5;for(let i=1;i
 /* ---------- letters: fat, soft-edged rubber, one unit tall ---------- */
 export const wid=c=>c==' '?.36:G[c][0],GAP=.055
 export const textW=s=>[...s].reduce((a,c)=>a+wid(c)+GAP,-GAP)
-export const glyD=(c,x,y)=>polyD(G[c].slice(1),x,y)
+const OUT={};export const glyD=(c,x,y)=>polyD(OUT[c]??=G[c].slice(1),x,y)
 export function textD(s,x,y){let d=-9,a=0;for(const c of s){if(c!=' ')if(x>a-.4&&x<a+wid(c)+.4)d=Math.max(d,glyD(c,x-a,y));a+=wid(c)+GAP}return d}
 const LG={}
 /* a letter cut out of sheet stock: flat face, square walls. kind of sheet decided by who colours it */

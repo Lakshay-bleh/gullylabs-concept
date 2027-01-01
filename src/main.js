@@ -247,10 +247,11 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.repeat)retur
 const drop1K=()=>{hand.on=false;hand.tx=hand.ty=0;snd.play('thwack');shv-=4}
 
 lace.uS=(a,b)=>{lace.wide(a,b)}
+let raw=.016
 function frame(now){requestAnimationFrame(frame);if(document.hidden||extra>h*.98){last=now;return}
   const idle=now-lastIn;if(idle>60000&&dirty<=0){last=now;return}
   if(idle>9000&&dirty<=0&&(frame.n=!frame.n))return
-  dt=Math.min(.05,(now-last)/1000||.016);last=now;dirty--;tm+=dt;CLK.value=tm
+  raw=(now-last)/1000||.016;dt=Math.min(.05,raw);last=now;dirty--;tm+=dt;CLK.value=tm
   const pr=s;if(Math.abs(sT-s)>1.3||first)s=sT;else{s+=(sT-s)*(1-Math.exp(-dt*10));if(Math.abs(sT-s)<.0003)s=sT}
   if(Math.abs(s-pr)<1.2)for(const[a,k,n]of HITS)if(pr<a&&s>=a||pr>=a&&s<a)kick(k,n)
   shv+=(-shake*260-shv*15)*dt;shake+=shv*dt
@@ -263,7 +264,7 @@ function frame(now){requestAnimationFrame(frame);if(document.hidden||extra>h*.98
   for(const o of timed){const v=clamp(Math.min((s-o.a)*40,(o.b-s)*40));if(v!=o.o){o.o=v;o.e.style.opacity=v;o.e.style.visibility=v>.01?'visible':'hidden'}}
   gl.setRenderTarget(buf);gl.render(scene,cam);window.__tri=gl.info.render.triangles;gl.setRenderTarget(null);gl.render(cpS,cam);tune();window.__fr=(window.__fr||0)+1}
 /* drop resolution before dropping frames */
-let acc=0,cnt=0,slowN=0;function tune(){if(dt>=.05)return;acc+=dt;if(++cnt<50)return;const ms=acc/cnt*1000;acc=cnt=0;if(ms>20.5&&performance.now()-lastIn<6000){if(++slowN>1&&dpr>.8){dpr=Math.max(.8,dpr*.86);slowN=0;size()}}else slowN=0}
+let acc=0,cnt=0,slowN=0,span=0;function tune(){if(raw>=.4)return;span+=raw;acc+=Math.min(raw,.1);cnt++;if(span<.9)return;const ms=acc/cnt*1000;acc=cnt=span=0;if(ms>20.5&&performance.now()-lastIn<6000){if(++slowN>1&&dpr>.8){dpr=Math.max(.8,dpr*(ms>34?.7:.86));slowN=0;size()}}else slowN=0}
 addEventListener('scroll',read,{passive:true});let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,coarse?180:60)});document.fonts?.load('20px "Archivo Black"').then(()=>paint())
 size();s=sT;requestAnimationFrame(frame)
 }
